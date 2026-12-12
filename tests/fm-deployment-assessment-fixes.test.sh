@@ -177,17 +177,13 @@ da_publish_pr() {
 
 da_write_agg_fixture() {
   local dir=$1 plan_path=$2 vdir=$3
-  local head tree base expected_json
-  head=$(python3 -c 'import json,sys; p=json.load(open(sys.argv[1])); print(p["git"]["pr_head_sha"])' "$plan_path")
-  tree=$(python3 -c 'import json,sys; p=json.load(open(sys.argv[1])); print(p["git"]["tested_tree"])' "$plan_path")
-  base=$(python3 -c 'import json,sys; p=json.load(open(sys.argv[1])); print(p["git"]["base_sha"])' "$plan_path")
-  expected_json='{"workflow_path":".github/workflows/pr-gate.yml","run_id":777,"integration_id":15368}'
-  python3 - "$vdir" "$dir/manifest.json" "$expected_json" "$head" "$tree" "$base" <<'PY'
+  local expected_json='{"workflow_path":".github/workflows/pr-gate.yml","run_id":777,"integration_id":15368}'
+  python3 - "$vdir" "$dir/manifest.json" "$expected_json" "$plan_path" <<'PY'
 import hashlib, json, pathlib, sys
 vdir = pathlib.Path(sys.argv[1])
 manifest_path = pathlib.Path(sys.argv[2])
 expected = json.loads(sys.argv[3])
-head, tree, base = sys.argv[4:7]
+identity = json.loads(pathlib.Path(sys.argv[4]).read_text(encoding="utf-8"))["git"]
 for lane in ("contracts-linux", "contracts-macos"):
     payload = {
         "schema": "fm-ci-verdict.v1",
@@ -198,7 +194,7 @@ for lane in ("contracts-linux", "contracts-macos"):
         "class": "PASS",
         "exit_code": 0,
         "duration_ms": 1,
-        "git": {"head_commit": head, "pr_head_sha": head, "tested_tree": tree, "base_sha": base, "merge_base": base, "is_merge_commit": "false"},
+        "git": identity,
         "counts": {"PASS": 1, "PRODUCT_DEFECT": 0, "POLICY_REFUSAL": 0, "CI_OUTAGE": 0},
         "checks": [{"id": f"chk:{lane}", "contract": "CC1", "class": "PASS", "duration_ms": 1, "command": "ok", "message": "ok", "remediation": "", "output_tail": ""}],
     }
@@ -427,6 +423,8 @@ PY
   rc=0; bash "$stub/bin/fm-fast-guards.sh" --root "$stub" --base main --ci >/dev/null 2>&1 || rc=$?
   [ "$rc" -ne 0 ] || fail "T02 minimal CI stub missing fm-pr-guards.sh must fail"
 
+  # This standalone repository is not the enclosing Actions pull request.
+  local -x GITHUB_EVENT_NAME=workflow_dispatch FM_CI_EXPECTED_HEAD='' PR_BASE_SHA=''
   local pol="$TMP_ROOT/t02-policy/repo" vdir="$TMP_ROOT/t02-policy/verdicts" exp_json
   da_seed_plan_policy_repo "$pol"
   mkdir -p "$vdir"
@@ -568,7 +566,8 @@ PY
   git init -q --bare "$origin"
   git -C "$src" push -q "$origin" linear:refs/heads/linear merge:refs/heads/merge
 
-  local shape sha
+  local shape sha want_merge pr_head
+  local -x GITHUB_EVENT_NAME FM_CI_EXPECTED_HEAD PR_BASE_SHA
   for shape in linear merge; do
     local clone="$base/clone-$shape" vdir="$base/verdicts-$shape" out="$base/out-$shape"
     mkdir -p "$vdir" "$out"
@@ -603,23 +602,34 @@ PY
     roots=$(git -C "$clone" rev-list --max-parents=0 HEAD | sort | paste -sd, -)
     [ "$roots" = "$boundary" ] || fail "T03 $shape shallow roots ($roots) != boundary ($boundary)"
 
-    fg_out=$(bash "$clone/bin/fm-fast-guards.sh" --root "$clone" --base HEAD^1 --ci 2>&1) || fg_rc=$?
+    PR_BASE_SHA=$(git -C "$clone" rev-parse HEAD^1)
+    GITHUB_EVENT_NAME=workflow_dispatch
+    want_merge=false
+    pr_head=$sha
+    if [ "$shape" = merge ]; then
+      GITHUB_EVENT_NAME=pull_request
+      want_merge=true
+      pr_head=$(git -C "$clone" rev-parse HEAD^2)
+    fi
+    FM_CI_EXPECTED_HEAD=$pr_head
+    fg_out=$(bash "$clone/bin/fm-fast-guards.sh" --root "$clone" --base "$PR_BASE_SHA" --ci 2>&1) || fg_rc=$?
     [ "$fg_rc" -eq 0 ] || fail "T03 $shape standalone fm-fast-guards --ci failed (rc=$fg_rc): $fg_out"
     assert_contains "$fg_out" "failed=0" "T03 $shape fast-guards missing failed=0"
     (cd "$clone" && python3 -m unittest ci/tests/test_pr_gate.py >/dev/null) \
       || fail "T03 $shape unittest ci/tests/test_pr_gate.py failed"
-    python3 "$clone/ci/pr-gate.py" plan --repo "$clone" --base HEAD^1 --out "$out/plan.json" >/dev/null
-    local want_merge="false"
-    [ "$shape" = merge ] && want_merge="true"
-    python3 - "$out/plan.json" "$want_merge" "$expected_tree" "$(git -C "$clone" rev-parse HEAD^1)" <<'PY'
+    python3 "$clone/ci/pr-gate.py" plan --repo "$clone" --base "$PR_BASE_SHA" --out "$out/plan.json" >/dev/null
+    python3 - "$out/plan.json" "$want_merge" "$expected_tree" "$PR_BASE_SHA" "$sha" "$pr_head" <<'PY'
 import json, sys
 p = json.load(open(sys.argv[1]))
 assert p["git"]["is_merge_commit"] == sys.argv[2], f"is_merge_commit mismatch: {p['git']}"
 assert p["git"]["tested_tree"] == sys.argv[3], f"tested_tree mismatch: {p['git']}"
 assert p["git"]["merge_base"] == sys.argv[4], f"merge_base mismatch: {p['git']}"
+assert p["git"]["base_sha"] == sys.argv[4], f"base_sha mismatch: {p['git']}"
+assert p["git"]["head_commit"] == sys.argv[5], f"head_commit mismatch: {p['git']}"
+assert p["git"]["pr_head_sha"] == sys.argv[6], f"pr_head_sha mismatch: {p['git']}"
 PY
     local pp_out='' pp_rc=0
-    pp_out=$(python3 "$clone/ci/pr-gate.py" run --repo "$clone" --lane plan-policy --base HEAD^1 --plan "$out/plan.json" --out "$vdir/verdict-plan-policy.json" 2>&1) || pp_rc=$?
+    pp_out=$(python3 "$clone/ci/pr-gate.py" run --repo "$clone" --lane plan-policy --base "$PR_BASE_SHA" --plan "$out/plan.json" --out "$vdir/verdict-plan-policy.json" 2>&1) || pp_rc=$?
     [ "$pp_rc" -eq 0 ] || fail "T03 $shape plan-policy failed (rc=$pp_rc): $pp_out"
     verdict_summary=$(python3 - "$vdir/verdict-plan-policy.json" <<'PY'
 import json, sys
@@ -643,15 +653,16 @@ PY
       python3 - "$clone/ci/tests/test_pr_gate.py" <<'PY'
 import pathlib, re, sys
 p = pathlib.Path(sys.argv[1])
-txt = re.sub(
-    r'def test_plan_schema_and_flags_on_real_repo\(self\):.*?plan = pr_gate\.build_plan\([^\n]+\)',
-    'def test_plan_schema_and_flags_on_real_repo(self):\n        plan = pr_gate.build_plan(REPO_ROOT, "main", include_worktree=False)',
-    p.read_text(encoding="utf-8"), count=1, flags=re.S,
+txt, count = re.subn(
+    r'plan = pr_gate\.build_plan\(REPO_ROOT, base_ref, include_worktree=False\)',
+    'plan = pr_gate.build_plan(REPO_ROOT, "main", include_worktree=False)',
+    p.read_text(encoding="utf-8"),
 )
+assert count == 1, f"expected one real-repository planner call, got {count}"
 p.write_text(txt, encoding="utf-8")
 PY
       local rc_rev=0
-      python3 "$clone/ci/pr-gate.py" run --repo "$clone" --lane plan-policy --base HEAD^1 --plan "$out/plan.json" --out "$vdir/verdict-plan-policy.json" >/dev/null 2>&1 || rc_rev=$?
+      python3 "$clone/ci/pr-gate.py" run --repo "$clone" --lane plan-policy --base "$PR_BASE_SHA" --plan "$out/plan.json" --out "$vdir/verdict-plan-policy.json" >/dev/null 2>&1 || rc_rev=$?
       [ "$rc_rev" -eq 10 ] || fail "T03 reverted test_pr_gate.py must fail plan-policy with 10, got $rc_rev"
       exp_json=$(da_write_agg_fixture "$out" "$out/plan.json" "$vdir")
       rc_rev=0; da_run_agg "$out/plan.json" "$vdir" "$out/manifest.json" "$exp_json" "$out/agg-rev.json" || rc_rev=$?

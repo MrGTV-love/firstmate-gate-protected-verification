@@ -71,6 +71,12 @@ FM_PROTECTED_FILES = frozenset({
     "bin/fm-pr-auto-review.py",
     "bin/fm-pr-ready-reconcile.sh",
     "bin/fm-pr-merge.sh",
+    "bin/fm_pr_gate.py",
+    "bin/fm_pr_policy.py",
+    "bin/fm_pr_stack.py",
+    "bin/fm-pr-rebase-child.py",
+    "bin/fm-ci-rerun.py",
+    ".github/CODEOWNERS",
     "bin/fm-merge-local.sh",
     "bin/fm-pr-check.sh",
     "bin/fm-pr-lib.sh",
@@ -93,6 +99,7 @@ FM_PROTECTED_FILES = frozenset({
 
 STATIC_GATE_PREFIXES = (
     ".github/workflows",
+    ".github/rulesets",
     ".github/v3",
     "ci/contracts",
     "scripts/ci",
@@ -102,6 +109,7 @@ STATIC_ENCLOSING_DIRS = frozenset({
     ".",
     ".github",
     ".github/workflows",
+    ".github/rulesets",
     ".github/v3",
     "ci",
     "ci/contracts",

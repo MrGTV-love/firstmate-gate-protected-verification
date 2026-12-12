@@ -63,7 +63,7 @@ jobs:
       serial: ${{ steps.plan.outputs.serial }}
       herdr: ${{ steps.plan.outputs.herdr }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Compute CI scope
@@ -237,7 +237,7 @@ jobs:
     # defaults-lint: allow reason=fast-tier-5m-tripwire-per-fm-test-portable-shards expires=2027-01-07 approved-by=MrGTV-love
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Download and check every pinned tool's assets for every platform
         run: bin/fm-tool.sh verify-assets
 
@@ -252,7 +252,7 @@ jobs:
     # Normal tier (see the timeout policy above).
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Restore content-addressed lint cache
@@ -303,7 +303,7 @@ jobs:
       max-parallel: 24
       matrix: ${{ fromJSON(needs.pr-plan.outputs.full_matrix) }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Require tmux
@@ -563,7 +563,7 @@ jobs:
     # Fast tier: the coverage guard is a seconds-long local computation.
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 2
       # Single fast-guards entrypoint shared by local git pre-push
@@ -596,7 +596,7 @@ jobs:
     # Normal tier (see the timeout policy above).
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Install pinned tasks-axi, Pi, TypeScript, and Node types
@@ -640,7 +640,7 @@ jobs:
     # Normal tier (see the timeout policy above).
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Install pinned tasks-axi
@@ -681,7 +681,7 @@ jobs:
     # Normal tier (see the timeout policy above).
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Install pinned tasks-axi
@@ -731,7 +731,7 @@ jobs:
       # The shards pr-plan planned, each named as bin/fm-test-run.sh names it.
       matrix: ${{ fromJSON(needs.pr-plan.outputs.family_parallel) }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Require tmux for e2e tests
@@ -793,7 +793,7 @@ jobs:
       # The shards pr-plan planned, each named as bin/fm-test-run.sh names it.
       matrix: ${{ fromJSON(needs.pr-plan.outputs.serial) }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Require tmux for e2e tests
@@ -863,7 +863,7 @@ jobs:
       # The shards pr-plan planned, each named as bin/fm-test-run.sh names it.
       matrix: ${{ fromJSON(needs.pr-plan.outputs.herdr) }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Require tools for real Herdr
@@ -1051,7 +1051,7 @@ jobs:
       - tests-herdr
     if: ${{ !cancelled() && needs.pr-plan.result == 'success' }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Download lane timing artifacts
         uses: actions/download-artifact@v4
         with:
@@ -1087,7 +1087,7 @@ jobs:
     # Normal tier (see the timeout policy above).
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Run snapshot consumers with stock Bash
         shell: /bin/bash {0}
         env:
@@ -1319,7 +1319,7 @@ jobs:
     # Fast tier: the invariant checks are seconds-long file comparisons.
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Compatibility pointers must stay intact
         run: |
           set -eu

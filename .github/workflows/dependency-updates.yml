@@ -22,7 +22,7 @@ jobs:
     # defaults-lint: allow reason=fast-tier-5m-tripwire-per-fm-test-portable-shards expires=2027-01-07 approved-by=MrGTV-love
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           ref: main
       - name: Check latest upstream tool versions

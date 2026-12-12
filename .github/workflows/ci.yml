@@ -256,7 +256,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Restore content-addressed lint cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/fm-lint-cache
           key: fm-lint-v1-${{ runner.os }}-pr-${{ matrix.spec }}-${{ hashFiles('bin/fm-tools.tsv', 'bin/fm-lint.sh', 'bin/fm-lint-cache.pl') }}-${{ github.sha }}
@@ -361,7 +361,7 @@ jobs:
           printf '%s/bin\n' "$RUNNER_TEMP/fm-npm" >> "$GITHUB_PATH"
       - name: Restore content-addressed lint cache
         if: matrix.kind == 'lint'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/fm-lint-cache
           key: fm-lint-v1-${{ runner.os }}-p${{ matrix.shard }}-${{ hashFiles('bin/fm-tools.tsv', 'bin/fm-lint.sh', 'bin/fm-lint-cache.pl') }}-${{ github.sha }}

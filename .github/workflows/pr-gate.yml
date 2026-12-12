@@ -120,7 +120,7 @@ jobs:
             --summary-out "$GITHUB_STEP_SUMMARY"
       - name: Upload plan and policy verdict
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: fm-gate-plan-policy-a${{ github.run_attempt }}
           path: |
@@ -220,7 +220,7 @@ jobs:
             --summary-out "$GITHUB_STEP_SUMMARY"
       - name: Upload Linux contracts verdict
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: fm-gate-verdict-contracts-linux-a${{ github.run_attempt }}
           path: ${{ runner.temp }}/fm-gate/verdict-contracts-linux.json
@@ -326,7 +326,7 @@ jobs:
             --summary-out "$GITHUB_STEP_SUMMARY"
       - name: Upload macOS contracts verdict
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: fm-gate-verdict-contracts-macos-a${{ github.run_attempt }}
           path: ${{ runner.temp }}/fm-gate/verdict-contracts-macos.json
@@ -453,7 +453,7 @@ jobs:
             --summary-out "$GITHUB_STEP_SUMMARY"
       - name: Upload Linux changed-behavior verdict
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: fm-gate-verdict-changed-linux-${{ matrix.lane_id }}-a${{ github.run_attempt }}
           path: ${{ runner.temp }}/fm-gate/verdict-changed-linux-${{ matrix.lane_id }}.json
@@ -593,7 +593,7 @@ jobs:
             --summary-out "$GITHUB_STEP_SUMMARY"
       - name: Upload macOS changed-behavior verdict
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: fm-gate-verdict-changed-macos-${{ matrix.lane_id }}-a${{ github.run_attempt }}
           path: ${{ runner.temp }}/fm-gate/verdict-changed-macos-${{ matrix.lane_id }}.json
@@ -785,7 +785,7 @@ jobs:
             --summary-out "$GITHUB_STEP_SUMMARY"
       - name: Upload final PR Gate verdict
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: fm-gate-verdict-final-a${{ github.run_attempt }}
           path: ${{ runner.temp }}/fm-gate/verdict-final.json

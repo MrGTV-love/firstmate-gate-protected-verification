@@ -418,7 +418,7 @@ jobs:
           bin/fm-ci-install-tools.sh --prefix "$RUNNER_TEMP/fm-npm" --github-env tasks-axi pi
           printf '%s/bin\n' "$RUNNER_TEMP/fm-npm" >> "$GITHUB_PATH"
       - name: Download PR gate plan
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: fm-gate-plan-policy-a*
           path: ${{ runner.temp }}/fm-gate-plan
@@ -556,7 +556,7 @@ jobs:
           bin/fm-ci-install-tools.sh --prefix "$RUNNER_TEMP/fm-npm" --github-env tasks-axi pi
           printf '%s/bin\n' "$RUNNER_TEMP/fm-npm" >> "$GITHUB_PATH"
       - name: Download PR gate plan
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: fm-gate-plan-policy-a*
           path: ${{ runner.temp }}/fm-gate-plan
@@ -690,7 +690,7 @@ jobs:
           printf 'base_sha=%s\n' "$base_sha" >> "$GITHUB_OUTPUT"
       - name: Download lane artifacts
         continue-on-error: true
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: fm-gate-*-a*
           path: ${{ runner.temp }}/fm-gate-artifacts-raw

@@ -606,7 +606,7 @@ jobs:
           printf '%s/bin\n' "$RUNNER_TEMP/fm-npm" >> "$GITHUB_PATH"
       - name: Download the PR test selection
         if: needs.pr-plan.outputs.run_full != 'true'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: fm-test-selection
           path: ${{ runner.temp }}/fm-test-selection
@@ -650,7 +650,7 @@ jobs:
           printf '%s/bin\n' "$RUNNER_TEMP/fm-npm" >> "$GITHUB_PATH"
       - name: Download the PR test selection
         if: needs.pr-plan.outputs.run_full != 'true'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: fm-test-selection
           path: ${{ runner.temp }}/fm-test-selection
@@ -691,7 +691,7 @@ jobs:
           printf '%s/bin\n' "$RUNNER_TEMP/fm-npm" >> "$GITHUB_PATH"
       - name: Download the PR test selection
         if: needs.pr-plan.outputs.run_full != 'true'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: fm-test-selection
           path: ${{ runner.temp }}/fm-test-selection
@@ -749,7 +749,7 @@ jobs:
           printf '%s/bin\n' "$RUNNER_TEMP/fm-npm" >> "$GITHUB_PATH"
       - name: Download the PR test selection
         if: needs.pr-plan.outputs.run_full != 'true'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: fm-test-selection
           path: ${{ runner.temp }}/fm-test-selection
@@ -814,7 +814,7 @@ jobs:
           printf '%s/bin\n' "$RUNNER_TEMP/fm-npm" >> "$GITHUB_PATH"
       - name: Download the PR test selection
         if: needs.pr-plan.outputs.run_full != 'true'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: fm-test-selection
           path: ${{ runner.temp }}/fm-test-selection
@@ -970,7 +970,7 @@ jobs:
           bin/fm-herdr-ci-cleanup.sh snapshot "$RUNNER_TEMP/fm-herdr/sessions-before.json"
       - name: Download the PR test selection
         if: needs.pr-plan.outputs.run_full != 'true'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: fm-test-selection
           path: ${{ runner.temp }}/fm-test-selection
@@ -1053,7 +1053,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Download lane timing artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: fm-test-timing-*
           path: ${{ runner.temp }}/fm-test-aggregate

@@ -223,8 +223,15 @@ class TestPrGateCore(unittest.TestCase):
             subprocess.run(["git", "commit", "-qam", "head"], cwd=repo, check=True)
             head_sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
 
-            env_mg = {**os.environ, "GITHUB_EVENT_NAME": "merge_group", "FM_CI_EXPECTED_HEAD": head_sha}
-            env_pr = {**os.environ, "GITHUB_EVENT_NAME": "pull_request"}
+            # Bind each event to this fixture, not the enclosing Actions checkout.
+            merge_sha = subprocess.check_output(
+                ["git", "commit-tree", "HEAD^{tree}", "-p", base_sha, "-p", head_sha, "-m", "synthetic merge"],
+                cwd=repo, text=True,
+            ).strip()
+            subprocess.run(["git", "checkout", "-q", "--detach", merge_sha], cwd=repo, check=True)
+            env_mg = {**os.environ, "GITHUB_EVENT_NAME": "merge_group", "FM_CI_EXPECTED_HEAD": merge_sha}
+            env_pr = {**os.environ, "GITHUB_EVENT_NAME": "pull_request", "FM_CI_EXPECTED_HEAD": head_sha,
+                      "PR_BASE_SHA": base_sha}
 
             # Absent hints: merge_group -> 20 POLICY_REFUSAL; pull_request -> 0 fallback (15.0s).
             hints_p.unlink()
